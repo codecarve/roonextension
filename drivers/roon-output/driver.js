@@ -137,30 +137,50 @@ class RoonOutputDriver extends Homey.Driver {
     }
 
     return new Promise((resolve, reject) => {
-      transport.get_outputs((success, body) => {
-        if (
-          !body ||
-          !Array.isArray(body.outputs) ||
-          body.outputs.length === 0
-        ) {
-          reject(new Error("No outputs found."));
-        }
-
-        const devices = body.outputs.map((output) => {
-          if (!output.display_name || !output.output_id) {
-            throw new Error("Invalid output data.");
+      // Roon callbacks use (error, body): false means success, a string is an error.
+      // Moo.clean_up() during a dropped connection surfaces as "NetworkError" with no body.
+      transport.get_outputs((error, body) => {
+        try {
+          if (error) {
+            reject(
+              new Error(
+                `Failed to list Roon outputs (${error}). The Roon connection may have closed.`,
+              ),
+            );
+            return;
           }
-          return {
-            name: output.display_name,
-            data: {
-              id: output.output_id,
-            },
-            store: {},
-            settings: {},
-          };
-        });
 
-        resolve(devices);
+          if (
+            !body ||
+            !Array.isArray(body.outputs) ||
+            body.outputs.length === 0
+          ) {
+            reject(new Error("No outputs found."));
+            return;
+          }
+
+          const devices = body.outputs.map((output) => {
+            if (!output || !output.display_name || !output.output_id) {
+              throw new Error("Invalid output data.");
+            }
+            return {
+              name: output.display_name,
+              data: {
+                id: output.output_id,
+              },
+              store: {},
+              settings: {},
+            };
+          });
+
+          resolve(devices);
+        } catch (err) {
+          reject(
+            err instanceof Error
+              ? err
+              : new Error("Failed to list Roon outputs."),
+          );
+        }
       });
     });
   }

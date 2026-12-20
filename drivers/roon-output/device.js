@@ -1110,16 +1110,32 @@ class RoonOutputDevice extends Homey.Device {
         "playlists",
       );
 
-      const filteredPlaylists = playlistsResult.items.filter((a) =>
-        a.title.toLowerCase().includes(playlist.name.toLowerCase()),
+      const playlistName = playlist.name.toLowerCase();
+      const playlistItems = Array.isArray(playlistsResult.items)
+        ? playlistsResult.items
+        : [];
+      const exactPlaylist = playlistItems.find(
+        (item) =>
+          item &&
+          typeof item.title === "string" &&
+          item.title.toLowerCase() === playlistName,
       );
-      this.log(`Found ${filteredPlaylists.length} playlists`);
+      const playlistItem =
+        exactPlaylist ||
+        playlistItems.find(
+          (item) =>
+            item &&
+            typeof item.title === "string" &&
+            item.title.toLowerCase().includes(playlistName),
+        );
+      this.log(
+        `Found playlist match: ${playlistItem ? playlistItem.title : "none"}`,
+      );
 
-      if (filteredPlaylists.length === 0) {
+      if (!playlistItem) {
         throw new Error(`Playlist "${playlist.name}" was not found`);
       }
 
-      const playlistItem = filteredPlaylists[0];
       this.log("Playlist item:", playlistItem);
 
       // Navigate into the playlist
@@ -1131,7 +1147,20 @@ class RoonOutputDevice extends Homey.Device {
       );
       this.log("[PLAYLIST-STEP2] Playlist details:", playlistDetailsResult);
 
-      const playPlaylistItem = playlistDetailsResult.items.find(
+      const playlistDetailItems = Array.isArray(playlistDetailsResult.items)
+        ? playlistDetailsResult.items
+        : [];
+      if (
+        playlistDetailItems.length === 1 &&
+        playlistDetailItems[0] &&
+        playlistDetailItems[0].title === "Not Found"
+      ) {
+        throw new Error(
+          `Smart Playlist "${playlist.name}" cannot be started through the Roon API.`,
+        );
+      }
+
+      const playPlaylistItem = playlistDetailItems.find(
         (i) => i.title === "Play Playlist",
       );
       if (!playPlaylistItem) {
@@ -1162,12 +1191,29 @@ class RoonOutputDevice extends Homey.Device {
       }
 
       // Execute the play action
-      await browseZoneOrOutput(
+      const playResult = await browseZoneOrOutput(
         browse,
         "playlists",
         this.getData().id,
         playNowItem.item_key,
       );
+
+      if (!playResult) {
+        throw new Error(
+          `Roon did not confirm starting playlist "${playlist.name}".`,
+        );
+      }
+
+      if (playResult.is_error) {
+        throw new Error(
+          playResult.message ||
+            `Roon could not start playlist "${playlist.name}".`,
+        );
+      }
+
+      if (typeof playResult.error === "string" && playResult.error) {
+        throw new Error(playResult.error);
+      }
 
       this.log("===== PLAYLIST ACTION END =====");
     } catch (error) {

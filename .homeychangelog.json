@@ -69,6 +69,13 @@
     "fr": "🔧 **Version de Maintenance**",
     "de": "🔧 **Wartungsversion**"
   },
+  "1.2.1": {
+    "en": "🔧 **Maintenance Release** 🔧\n• Fixed a crash when pairing if the Roon connection closed\n• Fixed volume control for dB and incremental outputs\n• Improved playlist matching and added a clear error when Smart Playlists cannot be started through the Roon API\n\n**Thank you for your support!**",
+    "nl": "🔧 **Onderhoudsversie** 🔧\n• Crash opgelost bij koppelen wanneer de Roon-verbinding werd verbroken\n• Volumeregeling hersteld voor dB- en incrementele uitgangen\n• Playlist-matching verbeterd en een duidelijke foutmelding toegevoegd wanneer Smart Playlists niet via de Roon API kunnen worden gestart\n\n**Bedankt voor uw steun!**",
+    "es": "🔧 **Versión de Mantenimiento** 🔧\n• Corregido un fallo al emparejar si se cerraba la conexión con Roon\n• Corregido el control de volumen para salidas en dB e incrementales\n• Mejorada la coincidencia de listas y añadido un error claro cuando las Smart Playlists no se pueden iniciar a través de la API de Roon\n\n**¡Gracias por tu apoyo!**",
+    "fr": "🔧 **Version de Maintenance** 🔧\n• Correction d'un plantage lors de l'appairage si la connexion Roon était fermée\n• Correction du contrôle du volume pour les sorties en dB et incrémentielles\n• Correspondance des playlists améliorée et message d'erreur clair lorsque les Smart Playlists ne peuvent pas être lancées via l'API Roon\n\n**Merci pour votre soutien !**",
+    "de": "🔧 **Wartungsversion** 🔧\n• Absturz beim Koppeln behoben, wenn die Roon-Verbindung geschlossen wurde\n• Lautstärkeregelung für dB- und inkrementelle Ausgänge korrigiert\n• Playlist-Zuordnung verbessert und klare Fehlermeldung, wenn Smart Playlists nicht über die Roon-API gestartet werden können\n\n**Vielen Dank für Ihre Unterstützung!**"
+  },
   "1.2.0": {
     "en": "🎵 **Speaker Grouping & Playback Transfer** 🎵\n• Group outputs together for synchronized playback\n• Ungroup speakers with a single flow action\n• Transfer your music between zones seamlessly\n• Enhanced stability and error handling\n\n**Thank you for your support!**",
     "nl": "🎵 **Speaker Groeperen & Afspelen Overdragen** 🎵\n• Groepeer uitgangen voor gesynchroniseerde weergave\n• Verwijder speakers uit groepen met één flow actie\n• Draag je muziek naadloos over tussen zones\n• Verbeterde stabiliteit en foutafhandeling\n\n**Bedankt voor uw steun!**",
