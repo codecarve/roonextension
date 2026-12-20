@@ -69,6 +69,13 @@
     "fr": "🔧 **Version de Maintenance**",
     "de": "🔧 **Wartungsversion**"
   },
+  "1.2.2": {
+    "en": "Fixed volume soft limit so Homey 0-100 values are converted to the output scale, including dB outputs with negative ranges.",
+    "nl": "Volume soft limiet hersteld zodat Homey-waarden van 0-100 worden omgezet naar de schaal van de uitgang, inclusief dB-uitgangen met een negatief bereik.",
+    "es": "Se corrigió el límite de volumen para que los valores 0-100 de Homey se conviertan a la escala de la salida, incluidas las salidas en dB con rangos negativos.",
+    "fr": "Correction de la limite de volume afin que les valeurs Homey 0-100 soient converties vers l'échelle de la sortie, y compris les sorties en dB avec des plages négatives.",
+    "de": "Lautstärke-Limit korrigiert, sodass Homey-Werte von 0-100 auf die Skala des Ausgangs umgerechnet werden, einschließlich dB-Ausgänge mit negativem Bereich."
+  },
   "1.2.1": {
     "en": "🔧 **Maintenance Release** 🔧\n• Fixed a crash when pairing if the Roon connection closed\n• Fixed volume control for dB and incremental outputs\n• Improved playlist matching and added a clear error when Smart Playlists cannot be started through the Roon API\n\n**Thank you for your support!**",
     "nl": "🔧 **Onderhoudsversie** 🔧\n• Crash opgelost bij koppelen wanneer de Roon-verbinding werd verbroken\n• Volumeregeling hersteld voor dB- en incrementele uitgangen\n• Playlist-matching verbeterd en een duidelijke foutmelding toegevoegd wanneer Smart Playlists niet via de Roon API kunnen worden gestart\n\n**Bedankt voor uw steun!**",
