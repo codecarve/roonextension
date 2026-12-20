@@ -211,15 +211,20 @@ class RoonOutputDevice extends Homey.Device {
               ).catch(this.error);
             }
 
-            const normalizedSoftLimit = this.normalizeVolume(
-              output.volume.soft_limit,
-              output.volume,
-            );
-            if (normalizedSoftLimit !== null) {
-              await this.setCapabilityValue(
-                "volume_soft_limit",
-                normalizedSoftLimit * 100,
-              ).catch(this.error);
+            if (typeof output.volume.soft_limit === "number") {
+              const normalizedSoftLimit = this.normalizeVolume(
+                output.volume.soft_limit,
+                output.volume,
+              );
+              if (
+                normalizedSoftLimit !== null &&
+                Number.isFinite(normalizedSoftLimit)
+              ) {
+                await this.setCapabilityValue(
+                  "volume_soft_limit",
+                  Math.max(0, Math.min(100, normalizedSoftLimit * 100)),
+                ).catch(this.error);
+              }
             }
           }
 
@@ -562,6 +567,19 @@ class RoonOutputDevice extends Homey.Device {
     return volume.min + normalized * (volume.max - volume.min);
   }
 
+  /**
+   * Clamps a native volume value to the output min/max and snaps to step
+   */
+  clampNativeVolume(value, volume) {
+    let nativeValue = value;
+    if (typeof volume.step === "number" && volume.step > 0) {
+      nativeValue =
+        volume.min +
+        Math.round((nativeValue - volume.min) / volume.step) * volume.step;
+    }
+    return Math.min(volume.max, Math.max(volume.min, nativeValue));
+  }
+
   changeVolume = async (direction) => {
     const transport = this.zoneManager.getTransport();
     if (!transport) {
@@ -750,8 +768,13 @@ class RoonOutputDevice extends Homey.Device {
 
   onCapabilityVolumeSoftLimit = async (value, opts) => {
     this.log("onCapabilityVolumeSoftLimit", value, opts);
-    const softLimitToSet = Math.max(0, Math.min(100, value));
-    this.log(`Setting volume soft limit to: ${softLimitToSet}`);
+
+    const homeySoftLimit = Math.max(0, Math.min(100, +value));
+    if (!Number.isFinite(homeySoftLimit)) {
+      this.error("onCapabilityVolumeSoftLimit - Soft limit must be a number");
+      return;
+    }
+    this.log(`Setting volume soft limit to: ${homeySoftLimit}`);
 
     try {
       const transport = this.zoneManager.getTransport();
@@ -772,6 +795,35 @@ class RoonOutputDevice extends Homey.Device {
 
       if (!output) {
         this.error("onCapabilityVolumeSoftLimit - Output not found in zone");
+        return;
+      }
+
+      if (!output.volume) {
+        this.error(
+          "onCapabilityVolumeSoftLimit - Output volume control not available",
+        );
+        return;
+      }
+
+      const nativeSoftLimit = this.denormalizeVolume(
+        homeySoftLimit / 100,
+        output.volume,
+      );
+      if (nativeSoftLimit === null || !Number.isFinite(nativeSoftLimit)) {
+        this.error(
+          "onCapabilityVolumeSoftLimit - Cannot set soft limit without a usable volume range",
+        );
+        return;
+      }
+
+      const softLimitToSet = this.clampNativeVolume(
+        nativeSoftLimit,
+        output.volume,
+      );
+      if (!Number.isFinite(softLimitToSet)) {
+        this.error(
+          "onCapabilityVolumeSoftLimit - Computed soft limit is out of range",
+        );
         return;
       }
 
