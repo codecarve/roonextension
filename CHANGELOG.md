@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-20
+
+### Summary
+
+Maintenance release with a pairing crash fix, volume fixes already on `main`, and more reliable playlist playback.
+
+### Fixed
+
+- Pairing no longer crashes with `TypeError: Cannot read properties of undefined (reading 'outputs')` when the Roon connection closes during `onPairListDevices`
+- Pairing now rejects cleanly if Roon reports an error, returns no outputs, or an output entry is invalid
+- Volume control for outputs that report volume in dB
+- Safety guards for incremental volume outputs
+- Playlist flow actions prefer a case-insensitive exact title match before falling back to substring matching
+- Smart Playlists now fail with a clear error, because the Roon API cannot start them
+- Playlist playback now rejects when the final Roon Browse call reports `is_error` or an error message
+
 ## [1.2.0] - 2025-09-28
 
 ### Summary
